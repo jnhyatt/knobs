@@ -12,8 +12,8 @@ shaft_length = 15;
 fit = 0.1;
 
 /* [Look] */
-// The closest part on the board is 8.7 mm from the shaft's centre, so stay under 17.
-diameter = 15;
+// Knobs are 22 mm apart, and the case's cap is 10 mm from the nearest shaft, so stay under 19.
+diameter = 17;
 flutes = 12;
 
 /* [Hidden] */
@@ -25,8 +25,10 @@ shaped_length = shaft_length > 15 ? 12 : 7; // length of the splines or the flat
 thread_d = 7;
 thread_length = 6.2;
 
-mount = 1.8;   // board plus insulation, between the pot and the nut
-gap = 3.5;     // from the board to the bottom of the knob, which clears the nut and washer
+mount = 2.4;   // the lid, between the pot and the nut
+gap = 0.6;     // from the lid to the bottom of the knob
+nut_d = 12.8;  // room for the nut and washer inside the knob
+nut_height = 3.2;
 roof = 2;
 chamfer = 1;
 line = 1.2;    // width of the pointer
@@ -44,6 +46,7 @@ module knob() {
     difference() {
         body();
         translate([0, 0, roof]) shaft_hole();
+        translate([0, 0, height - nut_height + gap]) cylinder(d = nut_d, h = nut_height);
         translate([0, 0, height - thread_depth]) cylinder(d = thread_d + 0.8, h = thread_depth + eps);
         pointer();
     }

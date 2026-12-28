@@ -67,7 +67,7 @@ mod tests {
     use super::*;
     use std::vec::Vec;
 
-    const A: Positions = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 126, 127];
+    const A: Positions = [0, 1, 2, 3, 4, 5, 126, 127];
     const B: Positions = [127; KNOBS];
 
     fn decode(bytes: &[u8]) -> (Vec<Positions>, usize) {

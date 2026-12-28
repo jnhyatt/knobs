@@ -53,18 +53,18 @@ fn changes(positions: &Positions) -> impl Iterator<Item = Change> {
 mod tests {
     use super::*;
 
-    const START: Positions = [5; 12];
-    const MOVED: Positions = [5, 5, 9, 5, 5, 5, 5, 5, 5, 5, 5, 0];
+    const START: Positions = [5; 8];
+    const MOVED: Positions = [5, 5, 9, 5, 5, 5, 5, 0];
 
     #[test]
     fn sends_everything_first_then_only_changes() {
         let mut tracker = Tracker::new(true);
         assert!(tracker.initial_positions().is_empty());
         tracker.board_connected();
-        assert_eq!(tracker.update(START).len(), 12);
+        assert_eq!(tracker.update(START).len(), 8);
         assert_eq!(tracker.update(START), []);
-        assert_eq!(tracker.update(MOVED), [(2, 9), (11, 0)]);
-        assert_eq!(tracker.initial_positions().len(), 12);
+        assert_eq!(tracker.update(MOVED), [(2, 9), (7, 0)]);
+        assert_eq!(tracker.initial_positions().len(), 8);
         assert_eq!(tracker.initial_positions()[2], (2, 9));
     }
 
@@ -74,7 +74,7 @@ mod tests {
         tracker.board_connected();
         tracker.update(START);
         tracker.board_connected();
-        assert_eq!(tracker.update(MOVED), [(2, 9), (11, 0)]);
+        assert_eq!(tracker.update(MOVED), [(2, 9), (7, 0)]);
     }
 
     #[test]
@@ -83,7 +83,7 @@ mod tests {
         tracker.board_connected();
         assert_eq!(tracker.update(START), []);
         assert_eq!(tracker.initial_positions(), []);
-        assert_eq!(tracker.update(MOVED), [(2, 9), (11, 0)]);
+        assert_eq!(tracker.update(MOVED), [(2, 9), (7, 0)]);
         tracker.board_connected();
         assert_eq!(tracker.update(START), []);
     }

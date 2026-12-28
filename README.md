@@ -1,6 +1,6 @@
 # knobs
 
-Twelve 10k knobs on one 100 × 70 mm single-sided board, read by an ESP32-C3 Super Mini over USB.
+Eight 10k knobs in a printed case, read by an ESP32-C3 Super Mini over USB. The board is a 100 × 70 mm single-sided sheet, made for etching at home.
 
 | Folder | What it is |
 |---|---|
@@ -8,100 +8,86 @@ Twelve 10k knobs on one 100 × 70 mm single-sided board, read by an ESP32-C3 Sup
 | `firmware/` | ESP32-C3 firmware (esp-hal and embassy) |
 | `bridge/` | Linux program that turns the board into a virtual MIDI port |
 | `common/` | Serial format and filter, shared by the two |
+| `case/` | OpenSCAD case to print |
 | `knob/` | OpenSCAD knob to print |
 
-The board passes KiCad's electrical and layout checks, but **it has not been built yet**.
+The board passes KiCad's electrical and layout checks, and the case and knob clear a model of the parts, but **none of it has been built yet**.
 
-![Component side](pcb/fab/assembly-front.png)
+![The case](case/case.png)
 
-## Check one pot before you etch
+## Measure before you etch or print
 
-The pot footprint comes from the KLS WH148 datasheet. Measure one of yours:
+The pots are WH148-1A-4: leads bent back past the body. They stand on the bare side of the board with the shaft up, and their nuts clamp them to the lid.
 
-| What | Expected |
-|---|---|
-| Body diameter | 17 mm |
-| Threaded bushing | M7 |
-| Pin spacing | 5 mm |
-| Shaft centre to the shoulder where the thin part of the pin starts | 12.5 mm |
-| Length of the thin part of the pin | see below |
+| What | Expected | Used by |
+|---|---|---|
+| Shaft centre to leads | 17.5 mm | Board |
+| Lead spacing | 5 mm | Board |
+| Body diameter | 17 mm | Board |
+| How far the leads reach past the back of the body | at least 2.5 mm | Board |
+| Body depth, from its back to the face the thread starts at | 9.2 mm | Case: `pot_body` |
+| Knob board to the underside of the Super Mini, once it is in its sockets | 11 mm | Case: `module_height` |
 
-The pots mount from the copper side, with their pins bent forward to the pads. The pins start 3.8 mm behind the mounting face, so their length matters:
-
-- **About 4 mm (WH148-1A-2, the common type):** the bent pin only just reaches the copper and does not go through the board. Solder a short piece of wire (a resistor offcut works) into each pad hole, then solder the pin to it.
-- **6 mm or more, or pins already bent forward (1A-3, 1A-5):** the pin goes through the hole and solders normally.
+For a quick check, print `pcb/fab/copper-1to1.pdf` and hold a pot against it.
 
 ## Parts
 
 | Ref | Part | Qty |
 |---|---|---|
-| U1 | ESP32-C3 Super Mini | 1 |
-| U2, U3 | 74HC4051, DIP-16 | 2 |
-| U4 | ADC0831, DIP-8 | 1 |
-| RV1–RV12 | WH148 10k linear (B10K) | 12 |
+| U1 | ESP32-C3 Super Mini with header pins | 1 |
+| | 1 × 8 female header, 2.54 mm, for U1 | 2 |
+| U2 | 74HC4051, DIP-16 | 1 |
+| U3 | ADC0831, DIP-8 | 1 |
+| RV1–RV8 | WH148-1A-4 10k linear (B10K) | 8 |
 | R1 | 4.7k, 1/4 W | 1 |
 | R2 | 10k, 1/4 W | 1 |
-| C1, C2, C3 | 100 nF ceramic, 2.5 mm pitch | 3 |
-| JW1 | Wire link, 7.62 mm | 1 |
+| C1, C2 | 100 nF ceramic, 2.5 mm pitch | 2 |
+| H1–H4 | M2.5 × 12 mm pan head screw | 4 |
+| | 8 mm stick-on feet (optional) | 4 |
 
-Knobs sit 20 mm apart horizontally and about 22 mm vertically. Keep them under 17 mm in diameter, or they can touch the parts next to them.
+U2 and U3 can go in sockets. There is 9.2 mm between the board and the lid.
 
 ## Etching
 
-1. Print `pcb/fab/copper-1to1.pdf` at 100% scale. **Do not mirror it.** "KNOBS 1" reads backwards on the paper and the right way round on the copper.
+1. Print `pcb/fab/copper-1to1.pdf` at 100% scale. **Do not mirror it.** "KNOBS 2" reads backwards on the paper and the right way round on the copper.
 2. Measure the printed outline. It should be 100 × 70 mm.
 3. Transfer and etch as usual.
 
-The tightest spots are 0.35 mm traces with 0.4 mm gaps, mostly around the chips. Check there first for bridges and breaks.
+The tightest spots are 0.35 mm traces with 0.4 mm gaps, mostly around the chips and to the right of the Super Mini. Check there first for bridges and breaks.
 
 | Drill | Holes |
 |---|---|
-| 0.8 mm | Chips, resistors, capacitors, wire link, Super Mini |
-| 1.2 mm | Pot pins |
-| 7.2 mm | Pot shafts, marked with crosses |
-
-Square header pins on the Super Mini may need 1.0 mm holes. Some chip pads are only 1.3 mm wide, so drill those carefully.
+| 0.8 mm | Chips, resistors, capacitors |
+| 1.0 mm | Super Mini sockets |
+| 1.2 mm | Pot leads |
+| 2.7 mm | Screws, in the four large pads |
 
 ## Assembly
 
-1. Fit the wire link, resistors, capacitors, chips and Super Mini on the bare side, and solder them on the copper side. Pin 1 of U2 and U3 faces the bottom edge. Pin 1 of U4 faces the USB end.
-2. **Insulate the copper under every pot**, for example with Kapton tape or a card washer. Traces run under the metal pot bodies and there is no solder mask, so bare metal will short them.
-3. Snap the small anti-rotation tab off each pot.
-4. Fit the pots from the copper side with the pins towards the USB edge, and put the nuts on the bare side. Work from the bottom row up, soldering each row before fitting the next, because each pot body ends about 1 mm from the pins of the pot below it.
-5. Before plugging in, check that 3V3, 5V and GND are not shorted to each other.
+![Component side](pcb/fab/assembly-front.png)
 
-There are no mounting holes, because no space was left for them.
+1. Fit R1, R2 and C2 first, flat on the board, because the Super Mini sits above them. Then fit C1, the chips and the two female headers. Everything goes on the bare side and is soldered on the copper side. With the USB edge at the top, the notch of U2 is at the bottom and the notch of U3 is on the left.
+2. Check that 3V3, 5V and GND are not shorted to each other.
+3. Bolt the pots to the lid with their leads towards the USB edge. The small tab on each pot goes in the pocket beside its hole.
+4. With the lid face down, lower the board onto the leads until it rests on the four posts. Solder the leads, then trim them to under 3 mm.
+5. Plug in the Super Mini through the opening in the lid, and test everything with `bringup` (see below).
+6. Lower the cap about 1 mm behind its final position, then slide it forward over the USB connector. If it is loose, add a drop of glue.
+7. Put the tray on and drive the screws in from below. They cut their own thread in the lid.
 
 ## Reading the knobs
 
 | GPIO | Signal |
 |---|---|
 | 10 | U2 address bit 0 |
-| 21 | U2 address bit 1 |
-| 7 | U2 address bit 2 |
-| 1 | U3 address bit 0 |
-| 0 | U3 address bit 1 |
-| 4 | U3 address bit 2 |
-| 6 | ADC clock |
-| 20 | ADC chip select (active low) |
+| 20 | U2 address bit 1 |
+| 21 | U2 address bit 2 |
+| 4 | ADC clock |
+| 7 | ADC chip select (active low) |
 | 3 | ADC data |
 
-U3 feeds channel 7 of U2. To read a knob on U3, set U2 to 7 and U3 to the channel below.
-
-| Knob | U2 | U3 |
-|---|---|---|
-| RV1 | 1 | – |
-| RV2 | 5 | – |
-| RV3 | 7 | 5 |
-| RV4 | 4 | – |
-| RV5 | 2 | – |
-| RV6 | 0 | – |
-| RV7 | 7 | 3 |
-| RV8 | 7 | 4 |
-| RV9 | 6 | – |
-| RV10 | 3 | – |
-| RV11 | 7 | 7 |
-| RV12 | 7 | 6 |
+| Knob | RV1 | RV2 | RV3 | RV4 | RV5 | RV6 | RV7 | RV8 |
+|---|---|---|---|---|---|---|---|---|
+| U2 channel | 3 | 0 | 7 | 5 | 1 | 2 | 6 | 4 |
 
 Raw readings are 8-bit: 0 fully counter-clockwise, 255 fully clockwise.
 
@@ -116,7 +102,7 @@ cargo run --release --bin knobs     # the real firmware
 
 In `bringup`, turn each knob in turn. Its reading should go smoothly from 0 to 255 and no other reading should move. The spread of a knob you aren't touching is its noise, which should be 1 or 2.
 
-`knobs` reads every knob 500 times a second, smooths the readings and only reports real movement. Its messages are 13 bytes: `0xB5`, then the 12 positions (0 to 127) in order. It sends one on every change, and every 100 ms otherwise.
+`knobs` reads every knob 500 times a second, smooths the readings and only reports real movement. Its messages are 9 bytes: `0xB5`, then the 8 positions (0 to 127) in order. It sends one on every change, and every 100 ms otherwise.
 
 ## MIDI bridge
 
@@ -127,9 +113,9 @@ cargo install --path bridge
 knobs-bridge
 ```
 
-This creates an ALSA MIDI port called **Knobs**. RV1 to RV12 are controllers 20 to 31 on channel 1. The port stays open while the board is unplugged, and the bridge reconnects by itself.
+This creates an ALSA MIDI port called **Knobs**. RV1 to RV8 are controllers 20 to 27 on channel 1. The port stays open while the board is unplugged, and the bridge reconnects by itself.
 
-Whenever a program connects to the port, the bridge sends it all 12 positions. `--no-initial-positions` turns that off, so that a knob sends nothing until it moves. See `knobs-bridge --help` for the other options.
+Whenever a program connects to the port, the bridge sends it all 8 positions. `--no-initial-positions` turns that off, so that a knob sends nothing until it moves. See `knobs-bridge --help` for the other options.
 
 To start it when you log in:
 
@@ -141,17 +127,19 @@ systemctl --user enable --now knobs-bridge
 
 The bridge keeps the serial port to itself, so stop it before flashing: `systemctl --user stop knobs-bridge`.
 
-## Printed knob
+## Printed parts
 
-Open `knob/knob.scad` in OpenSCAD and set two things from your pots:
+![Exploded view](case/exploded.png)
+
+Open `case/case.scad` in OpenSCAD, enter your two measurements, then export the `tray`, `lid` and `cap` one at a time. For the knobs, open `knob/knob.scad` and set two things from your pots:
 
 - `shaft`: `splined` (fine teeth and a slot) or `D` (one flat side).
-- `shaft_length`: from the face the thread starts at to the tip, usually 15 or 20 mm.
+- `shaft_length`: from the face the thread starts at to the tip. The 1A-4 is 15 mm.
 
-Print it as drawn, upside down, in PLA without supports. Print one first, and change `fit` in steps of 0.05 if it is too tight or too loose.
+Print everything as drawn, in PLA without supports. Print one knob first, and change `fit` in steps of 0.05 if it is too tight or too loose. The screw holes in the tray are closed by one thin layer so that they print cleanly, and the screws push through it.
 
-To fit it, turn the pot fully counter-clockwise and push the knob on with its pointer at about 7 o'clock. A splined shaft also accepts it half a turn round, so check the direction before pushing.
+To fit a knob, turn the pot fully counter-clockwise and push the knob on with its pointer at the lowest left mark. A splined shaft also accepts it half a turn round, so check the direction before pushing.
 
 ## Editing the board
 
-KiCad reports four "footprint does not match library" warnings, for U1 to U4. They are expected: pads were widened individually wherever there was room. **Do not run "Update Footprints from Library" on those four**, because it would undo that.
+KiCad reports two "footprint does not match library" warnings, for U2 and U3. They are expected: pads were widened individually wherever there was room. **Do not run "Update Footprints from Library" on those two**, because it would undo that.

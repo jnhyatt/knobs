@@ -5,7 +5,7 @@
 pub mod filter;
 pub mod frame;
 
-pub const KNOBS: usize = 12;
+pub const KNOBS: usize = 8;
 
 /// Every knob's position, RV1 first, each 0 (counter-clockwise) to 127 (clockwise).
 pub type Positions = [u8; KNOBS];
