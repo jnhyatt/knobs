@@ -3,3 +3,5 @@
 fp-info-cache
 ~*.lck
 _autosave-*
+# Rust
+target/

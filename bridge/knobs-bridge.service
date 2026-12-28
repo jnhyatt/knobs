@@ -1,0 +1,10 @@
+[Unit]
+Description=Knob board MIDI bridge
+
+[Service]
+ExecStart=%h/.cargo/bin/knobs-bridge
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

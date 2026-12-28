@@ -2,7 +2,15 @@
 
 Twelve 10k knobs on one 100 × 70 mm single-sided board, read by an ESP32-C3 Super Mini over USB.
 
-The KiCad 10 project is in `pcb/`, and the printable files are in `pcb/fab/`. The board passes KiCad's electrical and layout checks, but **it has not been built yet**.
+| Folder | What it is |
+|---|---|
+| `pcb/` | KiCad 10 project, with printable files in `pcb/fab/` |
+| `firmware/` | ESP32-C3 firmware (esp-hal and embassy) |
+| `bridge/` | Linux program that turns the board into a virtual MIDI port |
+| `common/` | Serial format and filter, shared by the two |
+| `knob/` | OpenSCAD knob to print |
+
+The board passes KiCad's electrical and layout checks, but **it has not been built yet**.
 
 ![Component side](pcb/fab/assembly-front.png)
 
@@ -36,7 +44,7 @@ The pots mount from the copper side, with their pins bent forward to the pads. T
 | C1, C2, C3 | 100 nF ceramic, 2.5 mm pitch | 3 |
 | JW1 | Wire link, 7.62 mm | 1 |
 
-Knobs sit 20 mm apart horizontally and about 22 mm vertically. Keep them to 18 mm diameter or less.
+Knobs sit 20 mm apart horizontally and about 22 mm vertically. Keep them under 17 mm in diameter, or they can touch the parts next to them.
 
 ## Etching
 
@@ -95,7 +103,54 @@ U3 feeds channel 7 of U2. To read a knob on U3, set U2 to 7 and U3 to the channe
 | RV11 | 7 | 7 |
 | RV12 | 7 | 6 |
 
-Readings are 8-bit: 0 fully counter-clockwise, 255 fully clockwise. The ESP32-C3's USB port is serial only, so it cannot appear as a MIDI device or game controller. The computer app reads a serial port.
+Raw readings are 8-bit: 0 fully counter-clockwise, 255 fully clockwise.
+
+## Firmware
+
+You need stable Rust 1.100 or newer and `espflash`. From `firmware/`:
+
+```sh
+cargo run --release --bin bringup   # prints every raw reading, to check a new board
+cargo run --release --bin knobs     # the real firmware
+```
+
+In `bringup`, turn each knob in turn. Its reading should go smoothly from 0 to 255 and no other reading should move. The spread of a knob you aren't touching is its noise, which should be 1 or 2.
+
+`knobs` reads every knob 500 times a second, smooths the readings and only reports real movement. Its messages are 13 bytes: `0xB5`, then the 12 positions (0 to 127) in order. It sends one on every change, and every 100 ms otherwise.
+
+## MIDI bridge
+
+Building needs the ALSA headers (`libasound2-dev` on Debian and Ubuntu, `alsa-lib` on Arch). Your user also needs permission to open serial ports, as it does for flashing.
+
+```sh
+cargo install --path bridge
+knobs-bridge
+```
+
+This creates an ALSA MIDI port called **Knobs**. RV1 to RV12 are controllers 20 to 31 on channel 1. The port stays open while the board is unplugged, and the bridge reconnects by itself.
+
+Whenever a program connects to the port, the bridge sends it all 12 positions. `--no-initial-positions` turns that off, so that a knob sends nothing until it moves. See `knobs-bridge --help` for the other options.
+
+To start it when you log in:
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp bridge/knobs-bridge.service ~/.config/systemd/user/
+systemctl --user enable --now knobs-bridge
+```
+
+The bridge keeps the serial port to itself, so stop it before flashing: `systemctl --user stop knobs-bridge`.
+
+## Printed knob
+
+Open `knob/knob.scad` in OpenSCAD and set two things from your pots:
+
+- `shaft`: `splined` (fine teeth and a slot) or `D` (one flat side).
+- `shaft_length`: from the face the thread starts at to the tip, usually 15 or 20 mm.
+
+Print it as drawn, upside down, in PLA without supports. Print one first, and change `fit` in steps of 0.05 if it is too tight or too loose.
+
+To fit it, turn the pot fully counter-clockwise and push the knob on with its pointer at about 7 o'clock. A splined shaft also accepts it half a turn round, so check the direction before pushing.
 
 ## Editing the board
 

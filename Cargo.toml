@@ -1,0 +1,5 @@
+[workspace]
+resolver = "3"
+members = ["bridge", "common"]
+# Built for the ESP32-C3, with its own target settings.
+exclude = ["firmware"]

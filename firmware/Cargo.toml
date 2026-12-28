@@ -1,0 +1,39 @@
+[package]
+name = "knobs-firmware"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "firmware"
+test = false
+bench = false
+
+[[bin]]
+name = "knobs"
+test = false
+bench = false
+
+[[bin]]
+name = "bringup"
+test = false
+bench = false
+
+[dependencies]
+embassy-executor = "0.10"
+embassy-sync = "0.9"
+embassy-time = "0.5"
+esp-backtrace = { version = "0.21", features = ["esp32c3", "panic-handler", "println"] }
+esp-bootloader-esp-idf = { version = "0.7", features = ["esp32c3"] }
+esp-hal = { version = "1.3", features = ["esp32c3", "unstable"] }
+esp-println = { version = "0.19", default-features = false, features = ["critical-section", "esp32c3", "jtag-serial"] }
+esp-rtos = { version = "0.5", features = ["embassy", "esp32c3"] }
+knobs-common = { path = "../common" }
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug = 2
+lto = "fat"
+opt-level = "s"

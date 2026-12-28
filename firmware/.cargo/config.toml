@@ -1,0 +1,9 @@
+[target.riscv32imc-unknown-none-elf]
+runner = "espflash flash --monitor --chip esp32c3"
+
+[build]
+target = "riscv32imc-unknown-none-elf"
+rustflags = [
+  # esp-backtrace needs these to print backtraces.
+  "-C", "force-frame-pointers",
+]
